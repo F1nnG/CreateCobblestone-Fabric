@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "createcobblestone",
+  "version": "${version}",
+  "name": "Create Cobblestone",
+  "description": "Adds a block generating cobblestone using SU, stopping cobblestone generators from eating your frames. Unofficial Fabric port for Create Fly.",
+  "authors": [
+    "MrStickyPiston"
+  ],
+  "contact": {
+    "homepage": "https://github.com/F1nnG/CreateCobblestone-Fabric",
+    "sources": "https://github.com/F1nnG/CreateCobblestone-Fabric",
+    "original": "https://github.com/StickyPiston-development/CreateCobblestone"
+  },
+  "license": "CC0-1.0",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.createcobblestone.fabric.CreateCobblestoneFabric"
+    ],
+    "client": [
+      "net.createcobblestone.fabric.client.CreateCobblestoneFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": ">=26.3- <26.4-",
+    "java": ">=25",
+    "fabric-api": "*",
+    "create": ">=6.0.9- <6.1-"
+  }
+}

@@ -1,28 +1,29 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
+# gradle
+.gradle/
+build/
+
+# game
+run/
+runs/
+logs/
 
 # idea
-out
+.idea/
+out/
+*.iml
 *.ipr
 *.iws
-*.iml
-.idea
 
-# gradle
-build
-.gradle
+# eclipse
+.settings/
+.metadata/
+.classpath
+.project
+bin/
+*.launch
 
-# other
-eclipse
-run
-runs
-run-data
+# vscode
+.vscode/
 
-repo
-
-.direnv/
+# macOS
+.DS_Store
