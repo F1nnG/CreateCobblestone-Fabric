@@ -1,35 +1,22 @@
 package net.createcobblestone.fabric.blocks;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import net.createcobblestone.fabric.CreateCobblestoneFabric;
 import net.createcobblestone.fabric.data.GeneratorType;
 import net.createcobblestone.fabric.index.BlockEntities;
 import net.createcobblestone.fabric.index.Config;
-import net.createcobblestone.fabric.utils.CreateCobblestoneLang;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 import static java.lang.Math.abs;
 import static java.lang.Math.min;
@@ -42,30 +29,26 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
 
     public GeneratorType type;
 
-    public MechanicalGeneratorBlockEntity(BlockEntityType<? extends MechanicalGeneratorBlockEntity> typeIn, BlockPos pos, BlockState state) {
-        super(typeIn, pos, state);
+    public MechanicalGeneratorBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntities.MECHANICAL_GENERATOR, pos, state);
 
         items = NonNullList.withSize(size, ItemStack.EMPTY);
         type = GeneratorType.NONE;
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput view, boolean clientPacket) {
+        super.write(view, clientPacket);
 
-        type.writeToCompoundTag(compound);
+        view.putString("type", type.getId());
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(ValueInput view, boolean clientPacket) {
+        super.read(view, clientPacket);
 
-        try {
-            changeType(GeneratorType.fromCompoundTag(compound));
-        } catch (IllegalArgumentException e) {
-            CreateCobblestoneFabric.LOGGER.error("Invalid generator type \"{}\", setting type to NONE", compound.getString("type"));
-            type = GeneratorType.NONE;
-        }
+        String id = view.getStringOr("type", "");
+        changeType(id.isEmpty() ? GeneratorType.NONE : GeneratorType.fromId(id));
     }
 
     @Override
@@ -74,12 +57,8 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
 
         // Emit BLOCK_ENTITY_DATA so the `minecraft:copy_components` loot function
         // (source = block_entity, include = block_entity_data) actually has data
-        // to copy when the block is broken. Without this, the dropped stack is
-        // missing the component and stops stacking with crafted/picked items,
-        // which breaks Item Vault extraction (see issue #60).
-        CompoundTag tag = new CompoundTag();
-        type.writeToCompoundTag(tag);
-        builder.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+        // to copy when the block is broken, and the dropped item keeps its type.
+        builder.set(DataComponents.BLOCK_ENTITY_DATA, type.toBlockEntityData());
     }
 
     @Override
@@ -125,6 +104,22 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
         this.setChanged();
     }
 
+    /**
+     * Allows a generator to hold more than a normal slot, as configured.
+     */
+    @Override
+    public int getMaxStackSize() {
+        return type.getStorage();
+    }
+
+    /**
+     * Items can only be taken out. Anything put in would be replaced by the next generated block.
+     */
+    @Override
+    public boolean canPlaceItem(int index, @NotNull ItemStack stack) {
+        return false;
+    }
+
     @Override
     public boolean stillValid(@NotNull Player player) {
         return true;
@@ -136,43 +131,41 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
     }
 
     @Override
-    public void tick(){
+    public void tick() {
         super.tick();
 
-        Block generatorBlock;
-
-        try {
-            generatorBlock = type.getBlock();
-
-            if (!Config.common().isEnabled(type)) {
-                updateType(GeneratorType.NONE);
-                return;
-            }
-
-        } catch (NullPointerException e) {
-            if (Config.common().enableDebugLogging.get()) {
-                CreateCobblestoneFabric.LOGGER.error("Tried accessing generator block before world was loaded");
-            }
+        if (level == null || level.isClientSide() || type == GeneratorType.NONE) {
             return;
         }
 
-        if (generatorBlock != Blocks.AIR) {
-
-            if (!type.isLoaded()){
-                updateType(GeneratorType.NONE);
-                return;
-            }
-
-            if (this.available < type.getStorage()) {
-                this.available = min(this.available + abs(getSpeed() * type.getOutputPerSecondPerRpm())/20, type.getStorage());
-            }
-
-            int current = this.items.getFirst().getCount();
-            int added = (int) this.available;
-            this.available -= added;
-
-            this.items.set(0, new ItemStack(generatorBlock, Math.min(current + added, type.getStorage())));
+        // A reload can change or remove the type
+        GeneratorType current = type.current();
+        if (current != type) {
+            updateType(current);
         }
+
+        if (!Config.common().isEnabled(type)) {
+            updateType(GeneratorType.NONE);
+        }
+
+        if (type == GeneratorType.NONE) {
+            return;
+        }
+
+        int storage = type.getStorage();
+
+        if (this.available < storage) {
+            this.available = min(this.available + abs(getSpeed() * type.getOutputPerSecondPerRpm())/20, storage);
+        }
+
+        int added = (int) this.available;
+        if (added == 0) {
+            return;
+        }
+        this.available -= added;
+
+        int stored = this.items.getFirst().getCount();
+        this.items.set(0, new ItemStack(type.getBlock(), min(stored + added, storage)));
     }
 
     @Override
@@ -186,6 +179,12 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
         changeType(newType);
 
         this.setChanged();
+        this.sendData();
+
+        // The new type can have a different stress impact
+        if (level != null && !level.isClientSide() && hasNetwork()) {
+            getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
+        }
     }
 
     public void changeType(GeneratorType newType) {
@@ -218,32 +217,5 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
         // Make sure no items get ghosted to the new generator to avoid generator rate issues
         this.available = 0;
         this.items.clear();
-    }
-
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                BlockEntities.MECHANICAL_GENERATOR.get(),
-                (be, side) -> new InvWrapper(be)
-        );
-    }
-
-    @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-
-        if(!type.equals(GeneratorType.NONE)) {
-            Item generatedItem = type.getItem();
-
-            CreateCobblestoneLang
-                    .translate(
-                            "gui.goggles.generators.itemprefix",
-                            generatedItem.getName(generatedItem.getDefaultInstance())
-                    )
-                    .style(ChatFormatting.GREEN)
-                    .forGoggles(tooltip);
-        }
-
-        return added;
     }
 }

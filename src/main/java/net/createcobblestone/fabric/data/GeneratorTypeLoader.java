@@ -2,15 +2,16 @@ package net.createcobblestone.fabric.data;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,31 +20,28 @@ import static net.createcobblestone.fabric.CreateCobblestoneFabric.LOGGER;
 
 public class GeneratorTypeLoader {
 
-    public static boolean loaded = false;
-    public static List<GeneratorTypesPayload.GeneratorTypePayload> loadedTypes = new ArrayList<>();
+    private static volatile List<GeneratorTypesPayload.GeneratorTypePayload> loadedTypes = List.of();
 
     public static void loadGeneratorTypes(ResourceManager resourceManager) {
-        loaded = false;
-        GeneratorType.init();
-
-        loadedTypes.clear();
+        List<GeneratorTypesPayload.GeneratorTypePayload> types = new ArrayList<>();
 
         LOGGER.info("Loading generator types from datapacks");
 
-        Map<ResourceLocation, Resource> resources = resourceManager.listResources("generator_types", location -> location.getPath().endsWith(".json"));
+        Map<Identifier, Resource> resources = resourceManager.listResources("generator_types", location -> location.getPath().endsWith(".json"));
 
-        for (Map.Entry<ResourceLocation, Resource> entry : resources.entrySet()) {
-            ResourceLocation id = entry.getKey();
+        for (Map.Entry<Identifier, Resource> entry : resources.entrySet()) {
+            Identifier id = entry.getKey();
             Resource resource = entry.getValue();
 
             try (InputStream inputStream = resource.open()) {
 
-                JsonObject generatorJsonData = JsonParser.parseString(new String(inputStream.readAllBytes())).getAsJsonObject();
+                JsonObject generatorJsonData = JsonParser.parseString(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
 
                 String block = generatorJsonData.get("block").getAsString();
 
-                if (BuiltInRegistries.BLOCK.get(ResourceLocation.parse(block)) == Blocks.AIR){
-                    LOGGER.error("Generator type {} has no block assigned", id);
+                if (BuiltInRegistries.BLOCK.getValue(Identifier.parse(block)) == Blocks.AIR) {
+                    LOGGER.error("Generator type {} has no block assigned, or the block does not exist: {}", id, block);
+                    continue;
                 }
 
                 int generatorStress = -1;
@@ -80,51 +78,26 @@ public class GeneratorTypeLoader {
                     }
                 }
 
-                loadedTypes.add(new GeneratorTypesPayload.GeneratorTypePayload(id.toString(), block, generatorStress, outputPerSecondPerRpm, generatorStorage));
-
-                GeneratorType.initializeNewType(id.toString(), ResourceLocation.parse(block), generatorStress, outputPerSecondPerRpm, generatorStorage);
+                types.add(new GeneratorTypesPayload.GeneratorTypePayload(id.toString(), block, generatorStress, outputPerSecondPerRpm, generatorStorage));
 
             } catch (Exception e) {
                 LOGGER.error("Error loading generator type: " + id, e);
             }
         }
 
-        loaded = true;
-        LOGGER.info("Generator types loading done");
+        loadedTypes = List.copyOf(types);
+        GeneratorType.replaceAll(loadedTypes);
+        LOGGER.info("Generator types loading done ({} types)", types.size());
     }
 
-    public static void sendGeneratorTypesToClient(Iterable<ServerPlayer> players) {
-        GeneratorTypesPayload payload = new GeneratorTypesPayload(List.copyOf(loadedTypes));
-
-        int count = 0;
-        for (ServerPlayer p : players) {
-            PacketDistributor.sendToPlayer(p, payload);
-            count++;
-        }
-        LOGGER.info("Sent generator update payload ({} entries) to {} player(s)",
-                payload.list().size(), count);
+    public static void sendGeneratorTypesToClient(ServerPlayer player) {
+        GeneratorTypesPayload payload = new GeneratorTypesPayload(loadedTypes);
+        ServerPlayNetworking.send(player, payload);
+        LOGGER.info("Sent generator update payload ({} entries)", payload.list().size());
     }
 
     public static void loadGeneratorTypesFromPacket(GeneratorTypesPayload payload) {
         LOGGER.info("Received generator update payload ({} entries)", payload.list().size());
-        loaded = false;
-
-        // Reset any client-side caches/registries
-        GeneratorType.init();
-
-        // Register each type locally on client
-        for (GeneratorTypesPayload.GeneratorTypePayload g : payload.list()) {
-            GeneratorType.initializeNewType(
-                    g.id(),
-                    ResourceLocation.parse(g.block()),
-                    g.stress(),
-                    g.ratio(),
-                    g.storage()
-            );
-        }
-
-        loaded = true;
+        GeneratorType.replaceAll(payload.list());
     }
-
-    public static void register() {}
 }

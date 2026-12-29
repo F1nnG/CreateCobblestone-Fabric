@@ -1,25 +1,32 @@
 package net.createcobblestone.fabric.data;
 
 import net.createcobblestone.fabric.CreateCobblestoneFabric;
+import net.createcobblestone.fabric.index.BlockEntities;
 import net.createcobblestone.fabric.index.Config;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-import static net.createcobblestone.fabric.index.Blocks.MECHANICAL_GENERATOR_BLOCK;
-
 public class GeneratorType {
-    private static final Map<String, GeneratorType> ID_TO_TYPE = new HashMap<>();
-    private static final Map<ResourceLocation, GeneratorType> BLOCK_TO_TYPE = new HashMap<>();
+    /**
+     * All types that are loaded now. Replaced as a whole and never changed, because in singleplayer the client and
+     * the server share it: a generator must not tick while the list is half filled, that would reset its type.
+     */
+    private record Loaded(Map<String, GeneratorType> byId, Map<Identifier, GeneratorType> byBlock) {
+    }
+
+    private static volatile Loaded loaded = new Loaded(Map.of(), Map.of());
+
     private static final Map<String, String> LEGACY_IDS = Map.of(
             "cobblestone",       "createcobblestone:generator_types/cobblestone.json",
             "stone",             "createcobblestone:generator_types/stone.json",
@@ -35,14 +42,14 @@ public class GeneratorType {
     );
 
     private final String id;
-    private final ResourceLocation block;
+    private final Identifier block;
     private final int generatorStress;
     private final float outputPerSecondPerRpm;
     private final int generatorStorage;
 
-    public static final GeneratorType NONE = initializeNewType("none", BuiltInRegistries.BLOCK.getKey(Blocks.AIR), -1, -1, -1);
+    public static final GeneratorType NONE = new GeneratorType("none", BuiltInRegistries.BLOCK.getKey(Blocks.AIR), -1, -1, -1);
 
-    private GeneratorType(String id, ResourceLocation block, int generatorStress, float outputPerSecondPerRpm, int generatorStorage) {
+    private GeneratorType(String id, Identifier block, int generatorStress, float outputPerSecondPerRpm, int generatorStorage) {
         this.id = id;
         this.block = block;
 
@@ -51,50 +58,43 @@ public class GeneratorType {
         this.generatorStorage = generatorStorage;
     }
 
-    public static void init() {
-        // clears all generator types and (re)adds the empty type
-        ID_TO_TYPE.clear();
-        BLOCK_TO_TYPE.clear();
+    /**
+     * Replaces all loaded generator types with the given ones.
+     */
+    public static void replaceAll(List<GeneratorTypesPayload.GeneratorTypePayload> types) {
+        Map<String, GeneratorType> byId = new LinkedHashMap<>();
+        Map<Identifier, GeneratorType> byBlock = new HashMap<>();
 
-        CreateCobblestoneFabric.LOGGER.info("Generator types cleared");
-    }
+        for (GeneratorTypesPayload.GeneratorTypePayload payload : types) {
+            GeneratorType type = new GeneratorType(normalizeId(payload.id()), Identifier.parse(payload.block()),
+                    payload.stress(), payload.ratio(), payload.storage());
 
-    public static GeneratorType initializeNewType(String id, ResourceLocation block, int generatorStress, float outputPerSecondPerRpm, int generatorStorage){
+            GeneratorType existing = byBlock.putIfAbsent(type.block, type);
+            if (existing != null) {
+                CreateCobblestoneFabric.LOGGER.error("Error initializing generator, generator type with block {} already exists (existing id: {}, new id: {})",
+                        type.block, existing.id, type.id);
+                continue;
+            }
+            byId.put(type.id, type);
 
-        Objects.requireNonNull(block, "block key");
-        String normId = normalizeId(id);
-
-        GeneratorType existing = BLOCK_TO_TYPE.get(block);
-        if (existing != null) {
-            CreateCobblestoneFabric.LOGGER.error("Error initializing generator, generator type with block {} already exists (existing id: {}, new id: {})",
-                    block, existing.getId(), normId);
-            return existing;
+            if (Config.common().enableDebugLogging.get()) {
+                CreateCobblestoneFabric.LOGGER.info("Generator type {} initialized with block {} generatorStress {} outputPerSecondPerRpm {} generatorStorage {}",
+                        type.id, type.block, type.generatorStress, type.outputPerSecondPerRpm, type.generatorStorage);
+            }
         }
 
-        GeneratorType type = new GeneratorType(normId, block, generatorStress, outputPerSecondPerRpm, generatorStorage);
-        register(type);
-
-        if (Config.common().enableDebugLogging.get()) {
-            CreateCobblestoneFabric.LOGGER.info("Generator type {} initialized with block {} generatorStress {} outputPerSecondPerRpm {} generatorStorage {}",
-                    normId, block, generatorStress, outputPerSecondPerRpm, generatorStorage);
-        }
-        return type;
-    }
-
-    private static void register(GeneratorType type) {
-        ID_TO_TYPE.put(type.id, type);
-        BLOCK_TO_TYPE.put(type.block, type);
+        loaded = new Loaded(byId, byBlock);
     }
 
     public String getId() {
         return id;
     }
 
-    public Block getBlock() throws NullPointerException {
-        return BuiltInRegistries.BLOCK.get(block);
+    public Block getBlock() {
+        return BuiltInRegistries.BLOCK.getValue(block);
     }
 
-    public Item getItem() throws NullPointerException {
+    public Item getItem() {
         return getBlock().asItem();
     }
 
@@ -112,20 +112,24 @@ public class GeneratorType {
         return (generatorStorage == -1) ? Config.common().maxStorage.get() : generatorStorage;
     }
 
-    public boolean isLoaded() {
-        return ID_TO_TYPE.containsKey(id);
+    /**
+     * The loaded type with the same id, or NONE if it no longer exists. Differs from this one after a reload.
+     */
+    public GeneratorType current() {
+        return loaded.byId.getOrDefault(id, NONE);
     }
 
     public static @NotNull GeneratorType fromId(String id) {
         String norm = normalizeId(id);
+        Map<String, GeneratorType> byId = loaded.byId;
 
-        GeneratorType type = ID_TO_TYPE.get(norm);
+        GeneratorType type = byId.get(norm);
         if (type != null) return type;
 
         // legacy remap
         String mapped = LEGACY_IDS.get(norm);
         if (mapped != null) {
-            type = ID_TO_TYPE.get(mapped);
+            type = byId.get(mapped);
             if (type != null) return type;
 
             if (DEEPSLATE_PATHS.contains(mapped)) {
@@ -137,13 +141,15 @@ public class GeneratorType {
         return NONE;
     }
 
-    public static @NotNull GeneratorType fromCompoundTag(CompoundTag tag) {
-        return fromId(tag.getString("type"));
+    public static @NotNull GeneratorType fromItemStack(ItemStack stack) {
+        TypedEntityData<BlockEntityType<?>> data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        String id = data == null ? "" : data.copyTagWithoutId().getStringOr("type", "");
+        return id.isEmpty() ? NONE : fromId(id);
     }
 
     public static @NotNull GeneratorType fromBlock(Block block) {
-        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
-        return Objects.requireNonNullElse(BLOCK_TO_TYPE.get(key), NONE);
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        return Objects.requireNonNullElse(loaded.byBlock.get(key), NONE);
     }
 
     public static @NotNull GeneratorType fromItem(Item item) {
@@ -152,24 +158,26 @@ public class GeneratorType {
             return fromBlock(block);
         }
 
-        ResourceLocation itemKey = BuiltInRegistries.ITEM.getKey(item);
-        GeneratorType byItemKey = BLOCK_TO_TYPE.get(itemKey);
+        Identifier itemKey = BuiltInRegistries.ITEM.getKey(item);
+        GeneratorType byItemKey = loaded.byBlock.get(itemKey);
         return Objects.requireNonNullElse(byItemKey, NONE);
     }
 
     public static List<GeneratorType> getTypes() {
-        return List.copyOf(ID_TO_TYPE.values());
+        return List.copyOf(loaded.byId.values());
     }
 
-    public void writeToCompoundTag(CompoundTag tag) {
-        tag.putString("id", MECHANICAL_GENERATOR_BLOCK.getId().toString());
+    /**
+     * The same data as in the original mod: {id: "createcobblestone:mechanical_generator", type: "..."}
+     */
+    public TypedEntityData<BlockEntityType<?>> toBlockEntityData() {
+        CompoundTag tag = new CompoundTag();
         tag.putString("type", id);
+        return TypedEntityData.of(BlockEntities.MECHANICAL_GENERATOR, tag);
     }
 
     public void writeToItemStack(ItemStack stack) {
-        CompoundTag tag = new CompoundTag();
-        writeToCompoundTag(tag);
-        stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+        stack.set(DataComponents.BLOCK_ENTITY_DATA, toBlockEntityData());
     }
 
     private static String normalizeId(String id) {
@@ -178,6 +186,4 @@ public class GeneratorType {
         }
         return id.toLowerCase(Locale.ROOT);
     }
-
-
 }

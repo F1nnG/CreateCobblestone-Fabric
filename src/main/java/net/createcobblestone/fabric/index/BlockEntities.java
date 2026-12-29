@@ -1,25 +1,24 @@
 package net.createcobblestone.fabric.index;
 
-import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import net.createcobblestone.fabric.CreateCobblestoneFabric;
 import net.createcobblestone.fabric.blocks.MechanicalGeneratorBlockEntity;
-import net.createcobblestone.fabric.blocks.MechanicalGeneratorVisual;
-import net.createcobblestone.fabric.blocks.MechanicalGeneratorRenderer;
-
-import static net.createcobblestone.fabric.CreateCobblestoneFabric.REGISTRATE;
-import static net.createcobblestone.fabric.index.Blocks.MECHANICAL_GENERATOR_BLOCK;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class BlockEntities {
-    public static BlockEntityEntry<MechanicalGeneratorBlockEntity> MECHANICAL_GENERATOR;
+    public static BlockEntityType<MechanicalGeneratorBlockEntity> MECHANICAL_GENERATOR;
 
     public static void register() {
         CreateCobblestoneFabric.LOGGER.info("Registering blockEntities for " + CreateCobblestoneFabric.NAME);
 
-        MECHANICAL_GENERATOR = REGISTRATE
-                .blockEntity("mechanical_generator", MechanicalGeneratorBlockEntity::new)
-                .visual(() -> MechanicalGeneratorVisual::new)
-                .validBlocks(MECHANICAL_GENERATOR_BLOCK)
-                .renderer(() -> MechanicalGeneratorRenderer::new)
-                .register();
+        MECHANICAL_GENERATOR = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Blocks.MECHANICAL_GENERATOR_ID,
+                FabricBlockEntityTypeBuilder.create(MechanicalGeneratorBlockEntity::new, Blocks.MECHANICAL_GENERATOR_BLOCK).build());
+
+        // Create Fly and vanilla use the Container directly, this is for pipes and storage of other mods
+        ItemStorage.SIDED.registerForBlockEntity(ContainerStorage::of, MECHANICAL_GENERATOR);
     }
 }

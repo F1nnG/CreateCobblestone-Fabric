@@ -1,60 +1,38 @@
 package net.createcobblestone.fabric.index;
 
 import net.createcobblestone.fabric.CreateCobblestoneFabric;
-import net.minecraft.core.registries.Registries;
+import net.createcobblestone.fabric.data.GeneratorType;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.function.Supplier;
-
-import static net.createcobblestone.fabric.index.RegistrateDisplayItemsGenerator.getTabObject;
+import net.minecraft.world.item.ItemStack;
 
 public class CreativeTabs {
-    private static final DeferredRegister<CreativeModeTab> TAB_REGISTER =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateCobblestoneFabric.MOD_ID);
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = TAB_REGISTER.register("main",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.create_cobblestone"))
-                    .icon(() -> Blocks.MECHANICAL_GENERATOR_BLOCK.asStack())
-                    .displayItems(new RegistrateDisplayItemsGenerator(CreativeTabs.Tabs.MAIN))
-                    .build());
+    public static CreativeModeTab MAIN_TAB;
 
-    public static CreativeModeTab getBaseTab() {
-        return MAIN_TAB.get();
+    public static void register() {
+        MAIN_TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CreateCobblestoneFabric.asResource("main"),
+                FabricCreativeModeTab.builder()
+                        .title(Component.translatable("itemGroup.create_cobblestone"))
+                        .icon(() -> new ItemStack(Blocks.MECHANICAL_GENERATOR_ITEM))
+                        .displayItems((parameters, output) -> addGenerators(output))
+                        .build());
     }
 
-    public static ResourceKey<CreativeModeTab> getBaseTabKey() {
-        return MAIN_TAB.getKey();
-    }
+    private static void addGenerators(CreativeModeTab.Output output) {
+        output.accept(new ItemStack(Blocks.MECHANICAL_GENERATOR_ITEM));
 
-    public enum Tabs {
-        MAIN(CreativeTabs::getBaseTabKey);
+        for (GeneratorType type : GeneratorType.getTypes()) {
+            ItemStack stack = new ItemStack(Blocks.MECHANICAL_GENERATOR_ITEM);
+            type.writeToItemStack(stack);
+            output.accept(stack);
 
-        private final Supplier<ResourceKey<CreativeModeTab>> keySupplier;
-
-        Tabs(Supplier<ResourceKey<CreativeModeTab>> keySupplier) {
-            this.keySupplier = keySupplier;
+            if (Config.common().enableDebugLogging.get()) {
+                CreateCobblestoneFabric.LOGGER.info("Added {} generator to creative menu", type.getId());
+            }
         }
-
-        public ResourceKey<CreativeModeTab> getKey() {
-            return keySupplier.get();
-        }
-
-        public void use() {
-            use(this);
-        }
-
-        public static void use(CreativeTabs.Tabs tab) {
-            CreateCobblestoneFabric.REGISTRATE.setCreativeTab(getTabObject(tab.getKey()));
-        }
-    }
-
-    public static void register(IEventBus modEventBus) {
-        TAB_REGISTER.register(modEventBus);
     }
 }

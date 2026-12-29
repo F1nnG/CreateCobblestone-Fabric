@@ -2,7 +2,7 @@ package net.createcobblestone.fabric.config;
 
 import net.createcobblestone.fabric.data.GeneratorType;
 import net.createcobblestone.fabric.index.Config;
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
 import java.util.Objects;
 

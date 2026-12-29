@@ -2,18 +2,16 @@ package net.createcobblestone.fabric.blocks;
 
 import net.createcobblestone.fabric.data.GeneratorType;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 public class MechanicalGeneratorBlockItem extends BlockItem {
 
@@ -22,46 +20,22 @@ public class MechanicalGeneratorBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.@NotNull TooltipContext context, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
-        CustomData beData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
-        Item generatedItem = GeneratorType.NONE.getItem();
-        if (beData == null) {
-            GeneratorType.NONE.writeToItemStack(stack);
-        }else {
-            generatedItem = GeneratorType.fromCompoundTag(beData.copyTag()).getItem();
-        }
+    public void appendHoverText(@NotNull ItemStack stack, Item.@NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag tooltipFlag) {
+        GeneratorType type = GeneratorType.fromItemStack(stack);
 
-        if (generatedItem != Items.AIR) {
-            tooltipComponents.add(
-                    Component.translatable(
-                            "block.createcobblestone.generators.hovertext.itemprefix"
-                    ).append(
-                            generatedItem.getName(generatedItem.getDefaultInstance())
-                    ).setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_GRAY))
+        if (type != GeneratorType.NONE) {
+            tooltip.accept(
+                    Component.translatable("block.createcobblestone.generators.hovertext.itemprefix")
+                            .append(type.getBlock().getName())
+                            .withStyle(ChatFormatting.DARK_GRAY)
             );
         } else {
-            tooltipComponents.add(
-                    Component.translatable(
-                            "block.createcobblestone.generators.hovertext.no_item"
-                    ).setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_GRAY))
+            tooltip.accept(
+                    Component.translatable("block.createcobblestone.generators.hovertext.no_item")
+                            .withStyle(ChatFormatting.DARK_GRAY)
             );
         }
 
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-    }
-
-    @Override
-    public @NotNull ItemStack getDefaultInstance() {
-        ItemStack defaultStack = super.getDefaultInstance();
-
-        GeneratorType.NONE.writeToItemStack(defaultStack);
-
-        return defaultStack;
-    }
-
-    @Override
-    public void onCraftedBy(@NotNull ItemStack stack, @NotNull Level level, @NotNull Player player) {
-        GeneratorType.NONE.writeToItemStack(stack);
-        super.onCraftedBy(stack, level, player);
+        super.appendHoverText(stack, context, display, tooltip, tooltipFlag);
     }
 }
