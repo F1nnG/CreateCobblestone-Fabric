@@ -1,10 +1,10 @@
-# Create Cobblestone (Fabric, Minecraft 26.3)
+# Create Fly: Create Cobblestone
 
 > [!IMPORTANT]
-> **Unofficial port, written by AI.** This is [Create Cobblestone](https://github.com/StickyPiston-development/CreateCobblestone) 1.5.1 by
-> [MrStickyPiston](https://github.com/MrStickyPiston) and contributors, ported from NeoForge 1.21.1 to Fabric 26.3 so it works with
-> [Create Fly](https://github.com/ZurrTum/Create-Fly). The port was written and tested by Claude (Anthropic) and needs a human review
-> before it is shared. Don't report problems with this port to the original authors.
+> **Unofficial port, written by AI.** This is [Create Cobblestone](https://github.com/StickyPiston-development/CreateCobblestone) by
+> [MrStickyPiston](https://github.com/MrStickyPiston) and contributors, ported to Fabric so it works with
+> [Create Fly](https://github.com/ZurrTum/Create-Fly). The port was written and tested by Claude.
+> Don't report problems with this port to the original authors.
 
 Create Cobblestone is a Create addon that reduces the lag of cobblestone generators. It adds one block, the mechanical generator, that
 turns rotation into cobblestone, stone, basalt, limestone or scoria. Other blocks can be added with a data pack.
@@ -28,7 +28,7 @@ Needs JDK 25.
 ./gradlew build
 ```
 
-The mod is `build/libs/createcobblestone-1.5.1+fabric-26.3.jar`.
+The mod is `build/libs/createcobblestone-1.0.0+fabric-26.3.jar`.
 
 ## Differences from the original
 
@@ -120,7 +120,6 @@ Do note that this mod makes it far more easy to generate cobblestone. If you fee
 <a href="https://github.com/StickyPiston-development/CreateCobblestone/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=StickyPiston-development/CreateCobblestone" />
 </a>
-
-## License
-
-[CC0 1.0](LICENSE), the same as the original.
+<a href="https://github.com/F1nnG/CreateCobblestone-Fabric/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=F1nnG/CreateCobblestone-Fabric" />
+</a>
