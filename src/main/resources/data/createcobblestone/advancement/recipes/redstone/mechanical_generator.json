@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createcobblestone:mechanical_generator"
+        "recipes": "createcobblestone:mechanical_generator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

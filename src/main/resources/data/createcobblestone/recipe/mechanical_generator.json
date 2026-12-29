@@ -2,24 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "B": {
-      "item": "create:brass_casing"
-    },
-    "D": {
-      "item": "create:mechanical_drill"
-    },
-    "E": {
-      "item": "create:electron_tube"
-    },
-    "I": {
-      "item": "create:brass_ingot"
-    },
-    "L": {
-      "item": "minecraft:lava_bucket"
-    },
-    "W": {
-      "item": "minecraft:water_bucket"
-    }
+    "B": "create:brass_casing",
+    "D": "create:mechanical_drill",
+    "E": "create:electron_tube",
+    "I": "create:brass_ingot",
+    "L": "minecraft:lava_bucket",
+    "W": "minecraft:water_bucket"
   },
   "pattern": [
     "IEI",
