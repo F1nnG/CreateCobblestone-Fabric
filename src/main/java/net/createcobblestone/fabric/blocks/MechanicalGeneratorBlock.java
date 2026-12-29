@@ -1,11 +1,11 @@
-package net.createcobblestone.neoforge.blocks;
+package net.createcobblestone.fabric.blocks;
 
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
-import net.createcobblestone.neoforge.CreateCobblestoneNeoForge;
-import net.createcobblestone.neoforge.data.GeneratorType;
-import net.createcobblestone.neoforge.index.BlockEntities;
-import net.createcobblestone.neoforge.index.Config;
+import net.createcobblestone.fabric.CreateCobblestoneFabric;
+import net.createcobblestone.fabric.data.GeneratorType;
+import net.createcobblestone.fabric.index.BlockEntities;
+import net.createcobblestone.fabric.index.Config;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;

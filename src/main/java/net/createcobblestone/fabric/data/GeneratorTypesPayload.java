@@ -1,4 +1,4 @@
-package net.createcobblestone.neoforge.data;
+package net.createcobblestone.fabric.data;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-import static net.createcobblestone.neoforge.index.Network.GENERATOR_TYPES_PACKET;
+import static net.createcobblestone.fabric.index.Network.GENERATOR_TYPES_PACKET;
 
 public record GeneratorTypesPayload(List<GeneratorTypePayload> list) implements CustomPacketPayload {
 

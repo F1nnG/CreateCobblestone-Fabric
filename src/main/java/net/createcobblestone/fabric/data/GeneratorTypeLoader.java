@@ -1,4 +1,4 @@
-package net.createcobblestone.neoforge.data;
+package net.createcobblestone.fabric.data;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static net.createcobblestone.neoforge.CreateCobblestoneNeoForge.LOGGER;
+import static net.createcobblestone.fabric.CreateCobblestoneFabric.LOGGER;
 
 public class GeneratorTypeLoader {
 

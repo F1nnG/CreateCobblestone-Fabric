@@ -1,7 +1,7 @@
-package net.createcobblestone.neoforge.data;
+package net.createcobblestone.fabric.data;
 
-import net.createcobblestone.neoforge.CreateCobblestoneNeoForge;
-import net.createcobblestone.neoforge.index.Config;
+import net.createcobblestone.fabric.CreateCobblestoneFabric;
+import net.createcobblestone.fabric.index.Config;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-import static net.createcobblestone.neoforge.index.Blocks.MECHANICAL_GENERATOR_BLOCK;
+import static net.createcobblestone.fabric.index.Blocks.MECHANICAL_GENERATOR_BLOCK;
 
 public class GeneratorType {
     private static final Map<String, GeneratorType> ID_TO_TYPE = new HashMap<>();
@@ -56,7 +56,7 @@ public class GeneratorType {
         ID_TO_TYPE.clear();
         BLOCK_TO_TYPE.clear();
 
-        CreateCobblestoneNeoForge.LOGGER.info("Generator types cleared");
+        CreateCobblestoneFabric.LOGGER.info("Generator types cleared");
     }
 
     public static GeneratorType initializeNewType(String id, ResourceLocation block, int generatorStress, float outputPerSecondPerRpm, int generatorStorage){
@@ -66,7 +66,7 @@ public class GeneratorType {
 
         GeneratorType existing = BLOCK_TO_TYPE.get(block);
         if (existing != null) {
-            CreateCobblestoneNeoForge.LOGGER.error("Error initializing generator, generator type with block {} already exists (existing id: {}, new id: {})",
+            CreateCobblestoneFabric.LOGGER.error("Error initializing generator, generator type with block {} already exists (existing id: {}, new id: {})",
                     block, existing.getId(), normId);
             return existing;
         }
@@ -75,7 +75,7 @@ public class GeneratorType {
         register(type);
 
         if (Config.common().enableDebugLogging.get()) {
-            CreateCobblestoneNeoForge.LOGGER.info("Generator type {} initialized with block {} generatorStress {} outputPerSecondPerRpm {} generatorStorage {}",
+            CreateCobblestoneFabric.LOGGER.info("Generator type {} initialized with block {} generatorStress {} outputPerSecondPerRpm {} generatorStorage {}",
                     normId, block, generatorStress, outputPerSecondPerRpm, generatorStorage);
         }
         return type;
@@ -129,7 +129,7 @@ public class GeneratorType {
             if (type != null) return type;
 
             if (DEEPSLATE_PATHS.contains(mapped)) {
-                CreateCobblestoneNeoForge.LOGGER.error("Deepslate generators are now added using a data pack. Please install it from the mod page. (generator: {})", mapped);
+                CreateCobblestoneFabric.LOGGER.error("Deepslate generators are now added using a data pack. Please install it from the mod page. (generator: {})", mapped);
             }
         }
 

@@ -1,18 +1,18 @@
-package net.createcobblestone.neoforge.index;
+package net.createcobblestone.fabric.index;
 
 import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import com.tterrag.registrate.util.entry.BlockEntry;
-import net.createcobblestone.neoforge.CreateCobblestoneNeoForge;
-import net.createcobblestone.neoforge.blocks.MechanicalGeneratorBlock;
-import net.createcobblestone.neoforge.blocks.MechanicalGeneratorBlockItem;
+import net.createcobblestone.fabric.CreateCobblestoneFabric;
+import net.createcobblestone.fabric.blocks.MechanicalGeneratorBlock;
+import net.createcobblestone.fabric.blocks.MechanicalGeneratorBlockItem;
 import net.createmod.catnip.lang.FontHelper;
 import net.minecraft.world.level.material.MapColor;
 
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
-import static net.createcobblestone.neoforge.CreateCobblestoneNeoForge.REGISTRATE;
+import static net.createcobblestone.fabric.CreateCobblestoneFabric.REGISTRATE;
 
 public class Blocks {
 
@@ -26,7 +26,7 @@ public class Blocks {
     public static BlockEntry<MechanicalGeneratorBlock> MECHANICAL_GENERATOR_BLOCK;
 
     public static void register() {
-        CreateCobblestoneNeoForge.LOGGER.info("Registering blocks for " + CreateCobblestoneNeoForge.NAME);
+        CreateCobblestoneFabric.LOGGER.info("Registering blocks for " + CreateCobblestoneFabric.NAME);
 
         int generator_stress;
 
@@ -34,7 +34,7 @@ public class Blocks {
             generator_stress = Config.common().generatorStress.get();
         } catch (IllegalStateException e) {
             // Fallback for forge config initializing late
-            CreateCobblestoneNeoForge.LOGGER.warn("Set generator stress tooltip stress to 8. (config not initialized, this is a common forge problem)");
+            CreateCobblestoneFabric.LOGGER.warn("Set generator stress tooltip stress to 8. (config not initialized, this is a common forge problem)");
             generator_stress = 8;
         }
 

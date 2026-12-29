@@ -1,4 +1,4 @@
-package net.createcobblestone.neoforge.blocks;
+package net.createcobblestone.fabric.client;
 
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityVisual;

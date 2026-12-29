@@ -1,4 +1,4 @@
-package net.createcobblestone.neoforge.blocks;
+package net.createcobblestone.fabric.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;

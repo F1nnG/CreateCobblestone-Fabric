@@ -1,6 +1,6 @@
-package net.createcobblestone.neoforge.index;
+package net.createcobblestone.fabric.index;
 
-import net.createcobblestone.neoforge.CreateCobblestoneNeoForge;
+import net.createcobblestone.fabric.CreateCobblestoneFabric;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -11,11 +11,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-import static net.createcobblestone.neoforge.index.RegistrateDisplayItemsGenerator.getTabObject;
+import static net.createcobblestone.fabric.index.RegistrateDisplayItemsGenerator.getTabObject;
 
 public class CreativeTabs {
     private static final DeferredRegister<CreativeModeTab> TAB_REGISTER =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateCobblestoneNeoForge.MOD_ID);
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateCobblestoneFabric.MOD_ID);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = TAB_REGISTER.register("main",
             () -> CreativeModeTab.builder()
@@ -50,7 +50,7 @@ public class CreativeTabs {
         }
 
         public static void use(CreativeTabs.Tabs tab) {
-            CreateCobblestoneNeoForge.REGISTRATE.setCreativeTab(getTabObject(tab.getKey()));
+            CreateCobblestoneFabric.REGISTRATE.setCreativeTab(getTabObject(tab.getKey()));
         }
     }
 

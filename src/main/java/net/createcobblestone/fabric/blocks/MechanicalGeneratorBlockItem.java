@@ -1,6 +1,6 @@
-package net.createcobblestone.neoforge.blocks;
+package net.createcobblestone.fabric.blocks;
 
-import net.createcobblestone.neoforge.data.GeneratorType;
+import net.createcobblestone.fabric.data.GeneratorType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;

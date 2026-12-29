@@ -1,4 +1,4 @@
-package net.createcobblestone.neoforge.data;
+package net.createcobblestone.fabric.data;
 
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;

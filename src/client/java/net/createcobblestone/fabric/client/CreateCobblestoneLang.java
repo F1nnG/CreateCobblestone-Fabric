@@ -1,6 +1,6 @@
-package net.createcobblestone.neoforge.utils;
+package net.createcobblestone.fabric.client;
 
-import net.createcobblestone.neoforge.CreateCobblestoneNeoForge;
+import net.createcobblestone.fabric.CreateCobblestoneFabric;
 import net.createmod.catnip.lang.LangBuilder;
 import net.createmod.catnip.lang.LangNumberFormat;
 import net.minecraft.network.chat.Component;
@@ -33,7 +33,7 @@ public class CreateCobblestoneLang {
 
     public static MutableComponent translateDirect(String key, Object... args) {
         Object[] args1 = LangBuilder.resolveBuilders(args);
-        return Component.translatable(CreateCobblestoneNeoForge.MOD_ID + "." + key, args1);
+        return Component.translatable(CreateCobblestoneFabric.MOD_ID + "." + key, args1);
     }
 
     public static List<Component> translatedOptions(String prefix, String... keys) {
@@ -46,7 +46,7 @@ public class CreateCobblestoneLang {
     //
 
     public static LangBuilder builder() {
-        return new LangBuilder(CreateCobblestoneNeoForge.MOD_ID);
+        return new LangBuilder(CreateCobblestoneFabric.MOD_ID);
     }
 
     public static LangBuilder blockName(BlockState state) {

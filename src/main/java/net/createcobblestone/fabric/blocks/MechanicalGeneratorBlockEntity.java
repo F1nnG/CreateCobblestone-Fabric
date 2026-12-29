@@ -1,11 +1,11 @@
-package net.createcobblestone.neoforge.blocks;
+package net.createcobblestone.fabric.blocks;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import net.createcobblestone.neoforge.CreateCobblestoneNeoForge;
-import net.createcobblestone.neoforge.data.GeneratorType;
-import net.createcobblestone.neoforge.index.BlockEntities;
-import net.createcobblestone.neoforge.index.Config;
-import net.createcobblestone.neoforge.utils.CreateCobblestoneLang;
+import net.createcobblestone.fabric.CreateCobblestoneFabric;
+import net.createcobblestone.fabric.data.GeneratorType;
+import net.createcobblestone.fabric.index.BlockEntities;
+import net.createcobblestone.fabric.index.Config;
+import net.createcobblestone.fabric.utils.CreateCobblestoneLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -63,7 +63,7 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
         try {
             changeType(GeneratorType.fromCompoundTag(compound));
         } catch (IllegalArgumentException e) {
-            CreateCobblestoneNeoForge.LOGGER.error("Invalid generator type \"{}\", setting type to NONE", compound.getString("type"));
+            CreateCobblestoneFabric.LOGGER.error("Invalid generator type \"{}\", setting type to NONE", compound.getString("type"));
             type = GeneratorType.NONE;
         }
     }
@@ -151,7 +151,7 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
 
         } catch (NullPointerException e) {
             if (Config.common().enableDebugLogging.get()) {
-                CreateCobblestoneNeoForge.LOGGER.error("Tried accessing generator block before world was loaded");
+                CreateCobblestoneFabric.LOGGER.error("Tried accessing generator block before world was loaded");
             }
             return;
         }
@@ -191,26 +191,26 @@ public class MechanicalGeneratorBlockEntity extends KineticBlockEntity implement
     public void changeType(GeneratorType newType) {
         if (newType == null) {
             if (Config.common().enableDebugLogging.get()) {
-                CreateCobblestoneNeoForge.LOGGER.error("Attempted to update generator type to null");
+                CreateCobblestoneFabric.LOGGER.error("Attempted to update generator type to null");
             }
             return;
         }
 
         if (Config.common().enableDebugLogging.get()) {
-            CreateCobblestoneNeoForge.LOGGER.info("Trying to update generator type from \"{}\" to \"{}\"", type.getId(), newType.getId());
+            CreateCobblestoneFabric.LOGGER.info("Trying to update generator type from \"{}\" to \"{}\"", type.getId(), newType.getId());
         }
 
         if (!Config.common().isEnabled(newType)){
             if (!Config.common().isEnabled(type)) {
                 newType = GeneratorType.NONE;
             } else {
-                CreateCobblestoneNeoForge.LOGGER.error("Disabled generator type \"{}\", not changing old generator type. ({})", newType.getId(), type.getId());
+                CreateCobblestoneFabric.LOGGER.error("Disabled generator type \"{}\", not changing old generator type. ({})", newType.getId(), type.getId());
                 return;
             }
         }
 
         if (Config.common().enableDebugLogging.get()) {
-            CreateCobblestoneNeoForge.LOGGER.info("Changing generator type from \"{}\" to \"{}\"", type.getId(), newType.getId());
+            CreateCobblestoneFabric.LOGGER.info("Changing generator type from \"{}\" to \"{}\"", type.getId(), newType.getId());
         }
 
         this.type = newType;

@@ -1,7 +1,7 @@
-package net.createcobblestone.neoforge.index;
+package net.createcobblestone.fabric.index;
 
-import net.createcobblestone.neoforge.CreateCobblestoneNeoForge;
-import net.createcobblestone.neoforge.data.GeneratorType;
+import net.createcobblestone.fabric.CreateCobblestoneFabric;
+import net.createcobblestone.fabric.data.GeneratorType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +44,7 @@ public final class RegistrateDisplayItemsGenerator implements CreativeModeTab.Di
             stacks.add(stack);
 
             if (Config.common().enableDebugLogging.get()) {
-                CreateCobblestoneNeoForge.LOGGER.info("Added {} generator to creative menu", type.getId());
+                CreateCobblestoneFabric.LOGGER.info("Added {} generator to creative menu", type.getId());
             }
         }
 
@@ -54,7 +54,7 @@ public final class RegistrateDisplayItemsGenerator implements CreativeModeTab.Di
     private static void outputAll(CreativeModeTab.Output output, List<ItemStack> stacks) {
         for (ItemStack stack : stacks) {
             if (stack.getCount() != 1) {
-                CreateCobblestoneNeoForge.LOGGER.error("Invalid stack size {} for stack {}.", stack.getCount(), stack);
+                CreateCobblestoneFabric.LOGGER.error("Invalid stack size {} for stack {}.", stack.getCount(), stack);
                 continue;
             }
             output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);

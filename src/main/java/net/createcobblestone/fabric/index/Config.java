@@ -1,6 +1,6 @@
-package net.createcobblestone.neoforge.index;
+package net.createcobblestone.fabric.index;
 
-import net.createcobblestone.neoforge.config.CreateCobblestoneCommon;
+import net.createcobblestone.fabric.config.CreateCobblestoneCommon;
 import net.createmod.catnip.config.ConfigBase;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;

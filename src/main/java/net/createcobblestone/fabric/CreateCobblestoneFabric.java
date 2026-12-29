@@ -1,14 +1,14 @@
-package net.createcobblestone.neoforge;
+package net.createcobblestone.fabric;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
-import net.createcobblestone.neoforge.blocks.MechanicalGeneratorBlockEntity;
-import net.createcobblestone.neoforge.data.GeneratorTypeLoader;
-import net.createcobblestone.neoforge.data.provider.MechanicalGeneratorLootTableProvider;
-import net.createcobblestone.neoforge.data.provider.MechanicalGeneratorRecipeProvider;
-import net.createcobblestone.neoforge.data.GeneratorTypesPayload;
-import net.createcobblestone.neoforge.data.ResourceReloadListener;
-import net.createcobblestone.neoforge.index.*;
-import net.createcobblestone.neoforge.index.Config;
+import net.createcobblestone.fabric.blocks.MechanicalGeneratorBlockEntity;
+import net.createcobblestone.fabric.data.GeneratorTypeLoader;
+import net.createcobblestone.fabric.data.provider.MechanicalGeneratorLootTableProvider;
+import net.createcobblestone.fabric.data.provider.MechanicalGeneratorRecipeProvider;
+import net.createcobblestone.fabric.data.GeneratorTypesPayload;
+import net.createcobblestone.fabric.data.ResourceReloadListener;
+import net.createcobblestone.fabric.index.*;
+import net.createcobblestone.fabric.index.Config;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,16 +29,16 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 
-@EventBusSubscriber(modid = CreateCobblestoneNeoForge.MOD_ID)
-@Mod(CreateCobblestoneNeoForge.MOD_ID)
-public class CreateCobblestoneNeoForge {
+@EventBusSubscriber(modid = CreateCobblestoneFabric.MOD_ID)
+@Mod(CreateCobblestoneFabric.MOD_ID)
+public class CreateCobblestoneFabric {
   public static final String MOD_ID = "createcobblestone";
   public static final String NAME = "Create Cobblestone NeoForge";
   public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
   public static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MOD_ID);
 
-  public CreateCobblestoneNeoForge(IEventBus eventBus, ModContainer modContainer) {
+  public CreateCobblestoneFabric(IEventBus eventBus, ModContainer modContainer) {
     LOGGER.info("{} initializing on platform: {}", NAME, "NeoForge");
 
     REGISTRATE.registerEventListeners(eventBus);
@@ -48,7 +48,7 @@ public class CreateCobblestoneNeoForge {
     Blocks.register(); // hold registrate in a separate class to avoid loading early on forge
     BlockEntities.register();
     GeneratorTypeLoader.register();
-    eventBus.register(CreateCobblestoneNeoForge.class);
+    eventBus.register(CreateCobblestoneFabric.class);
   }
 
   public static ResourceLocation asResource(String path) {
